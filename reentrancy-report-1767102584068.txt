@@ -1,0 +1,44 @@
+================================================================================
+RAPPORT D'ATTAQUE DE RÉENTRANCE
+================================================================================
+
+Date : 30/12/2025 2:49:44 PM
+Nombre d'étapes : 3
+
+ÉTAPES DE LA DÉMONSTRATION :
+--------------------------------------------------------------------------------
+1. [32.1s] Déploiement et dépôts initiaux
+   Vault Vulnérable: 3.0 ETH
+   Vault Sécurisé: 3.0 ETH
+   Attaquant: 0.0 ETH
+
+2. [37.5s] Attaque sur vault vulnérable
+   Vault Vulnérable: 2.0 ETH
+   Vault Sécurisé: 3.0 ETH
+   Attaquant: 2.0 ETH
+
+3. [42.0s] Test de protection du vault sécurisé
+   Vault Vulnérable: 2.0 ETH
+   Vault Sécurisé: 3.0 ETH
+   Attaquant: 2.0 ETH
+
+
+ÉVOLUTION DES SOLDES :
+--------------------------------------------------------------------------------
+Légende : [V] Vault Vulnérable | [S] Vault Sécurisé | [A] Attaquant
+
+Étape 1: V[██████████████████████████████████████████████████] S[██████████████████████████████████████████████████] A[]
+Étape 2: V[█████████████████████████████████] S[██████████████████████████████████████████████████] A[█████████████████████████████████]
+Étape 3: V[█████████████████████████████████] S[██████████████████████████████████████████████████] A[█████████████████████████████████]
+
+ANALYSE FINALE :
+--------------------------------------------------------------------------------
+Vault Vulnérable : PERTE de 1.00 ETH
+Vault Sécurisé  : PERTE de 0.00 ETH
+Attaquant       : GAIN de 2.00 ETH
+
+CONCLUSION :
+✅ Vulnérabilité confirmée
+✅ Protection efficace
+
+================================================================================

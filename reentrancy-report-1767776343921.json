@@ -1,0 +1,43 @@
+{
+  "title": "Rapport d'Attaque de Réentrance",
+  "date": "2026-01-07T08:59:03.921Z",
+  "steps": [
+    {
+      "step": 1,
+      "description": "Déploiement et dépôts initiaux",
+      "timestamp": "1654.4s",
+      "vaultVulnerable": "3.0",
+      "vaultSecure": "3.0",
+      "attacker": "0.0"
+    },
+    {
+      "step": 2,
+      "description": "Attaque sur vault vulnérable",
+      "timestamp": "1662.9s",
+      "vaultVulnerable": "2.0",
+      "vaultSecure": "3.0",
+      "attacker": "2.0"
+    },
+    {
+      "step": 3,
+      "description": "Test de protection du vault sécurisé",
+      "timestamp": "1677.7s",
+      "vaultVulnerable": "2.0",
+      "vaultSecure": "3.0",
+      "attacker": "2.0"
+    }
+  ],
+  "summary": {
+    "totalSteps": 3,
+    "vulnerabilitiesFound": 0,
+    "protectionsTested": 1,
+    "finalBalances": {
+      "step": 3,
+      "description": "Test de protection du vault sécurisé",
+      "timestamp": "1677.7s",
+      "vaultVulnerable": "2.0",
+      "vaultSecure": "3.0",
+      "attacker": "2.0"
+    }
+  }
+}

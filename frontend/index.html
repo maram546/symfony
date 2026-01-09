@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démo Attaque Réentrance - Interface Complète</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ethers.js v5 -->
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚨 Démonstration d'Attaque par Réentrance</h1>
+            <p class="subtitle">Comparez un vault vulnérable vs un vault sécurisé sur Ethereum</p>
+        </header>
+
+        <div class="connection-panel">
+            <button id="connectBtn" class="btn connect">🔌 Connecter MetaMask</button>
+            <div id="accountInfo" class="hidden">
+                <p><strong>Compte:</strong> <span id="accountAddress">-</span></p>
+                <p><strong>Balance:</strong> <span id="accountBalance">0</span> ETH</p>
+            </div>
+        </div>
+
+        <div class="contracts-panel">
+            <h2>📦 Contrats Déployés</h2>
+            <div class="contract-grid">
+                <!-- Vault Vulnérable -->
+                <div class="contract-card vulnerable">
+                    <h3>🔓 Vault Vulnérable</h3>
+                    <p><strong>Adresse:</strong> <span id="vaultVulnAddress" class="address">Chargement...</span></p>
+                    <p><strong>Balance:</strong> <span id="vaultVulnBalance">0</span> ETH</p>
+                    <div class="actions">
+                        <input type="number" id="depositVulnAmount" placeholder="Montant ETH" min="0" step="0.01" value="0.1">
+                        <button id="depositVuln" class="btn">💰 Déposer</button>
+                        <input type="number" id="withdrawVulnAmount" placeholder="Montant ETH" min="0" step="0.01" value="0.1">
+                        <button id="withdrawVuln" class="btn">💸 Retirer</button>
+                    </div>
+                </div>
+
+                <!-- Vault Sécurisé -->
+                <div class="contract-card secure">
+                    <h3>🔒 Vault Sécurisé</h3>
+                    <p><strong>Adresse:</strong> <span id="vaultSecureAddress" class="address">Chargement...</span></p>
+                    <p><strong>Balance:</strong> <span id="vaultSecureBalance">0</span> ETH</p>
+                    <div class="actions">
+                        <input type="number" id="depositSecureAmount" placeholder="Montant ETH" min="0" step="0.01" value="0.1">
+                        <button id="depositSecure" class="btn">💰 Déposer</button>
+                        <input type="number" id="withdrawSecureAmount" placeholder="Montant ETH" min="0" step="0.01" value="0.1">
+                        <button id="withdrawSecure" class="btn">💸 Retirer</button>
+                    </div>
+                </div>
+
+                <!-- Contrat Attaquant -->
+                <div class="contract-card attacker">
+                    <h3>⚔️ Contrat Attaquant</h3>
+                    <p><strong>Adresse:</strong> <span id="attackerAddress" class="address">Chargement...</span></p>
+                    <p><strong>Balance:</strong> <span id="attackerBalance">0</span> ETH</p>
+                    <p><strong>Compteur d'attaques:</strong> <span id="attackCount">0</span></p>
+                    <div class="actions">
+                        <input type="number" id="attackAmount" placeholder="Montant ETH" min="0" step="0.01" value="1">
+                        <button id="attackBtn" class="btn attack">🔥 Lancer l'attaque</button>
+                        <button id="testProtectionBtn" class="btn test">🛡️ Tester la protection</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-panel">
+            <h2>📊 Résultats & Journal</h2>
+            <div class="results">
+                <div class="result-card">
+                    <h4>📝 Journal des Transactions</h4>
+                    <div id="transactionLog">
+                        <div>Journal initialisé...</div>
+                    </div>
+                </div>
+                <div class="result-card">
+                    <h4>📈 Statut</h4>
+                    <p><strong>État:</strong> <span id="status" class="status">Prêt</span></p>
+                    <p><strong>Vulnérable à la réentrance:</strong> <span id="vulnerability">❓</span></p>
+                    <p><strong>Protection active:</strong> <span id="protection">❓</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h2>ℹ️ Explication de l'Attaque par Réentrance</h2>
+            <div class="explanation">
+                <h4>🎯 Objectif</h4>
+                <p>Cette démo montre comment une vulnérabilité de réentrance permet de voler tous les fonds d'un contrat.</p>
+                
+                <h4>🔓 Code Vulnérable :</h4>
+                <pre><code>function withdraw(uint256 amount) public {
+    require(balances[msg.sender] >= amount);
+    // Appel externe AVANT de mettre à jour le solde
+    (bool success, ) = msg.sender.call{value: amount}("");
+    require(success);
+    balances[msg.sender] -= amount; // MAUVAISE POSITION
+}</code></pre>
+
+                <h4>🔒 Code Sécurisé :</h4>
+                <pre><code>function withdraw(uint256 amount) public {
+    require(balances[msg.sender] >= amount);
+    balances[msg.sender] -= amount; // BONNE POSITION (Checks-Effects-Interactions)
+    (bool success, ) = msg.sender.call{value: amount}("");
+    require(success);
+}</code></pre>
+                
+                <h4>📋 Instructions :</h4>
+                <ol>
+                    <li>Connectez MetaMask au réseau Hardhat local (localhost:8545)</li>
+                    <li>Déposez des ETH dans le vault vulnérable</li>
+                    <li>Lancez l'attaque pour voler les fonds</li>
+                    <li>Testez que le vault sécurisé bloque l'attaque</li>
+                </ol>
+            </div>
+        </div>
+
+        <footer>
+            <p>Démonstration pédagogique - Ne pas utiliser en production</p>
+            <p>Assurez-vous que MetaMask est connecté au réseau Hardhat local (localhost:8545)</p>
+            <p>Network: Hardhat | Chain ID: 31337 | RPC: http://localhost:8545</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="contract-interaction.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Script pour détecter MetaMask -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof window.ethereum === 'undefined') {
+                const container = document.querySelector('.container');
+                const alertDiv = document.createElement('div');
+                alertDiv.style.cssText = `
+                    background: #e53e3e;
+                    color: white;
+                    padding: 20px;
+                    border-radius: 10px;
+                    margin: 20px;
+                    text-align: center;
+                    font-weight: bold;
+                `;
+                alertDiv.innerHTML = `
+                    <h3>⚠️ MetaMask non détecté</h3>
+                    <p>Veuillez installer <a href="https://metamask.io/" style="color: white; text-decoration: underline;">MetaMask</a> pour utiliser cette démo.</p>
+                    <p>Après installation, rafraîchissez cette page.</p>
+                `;
+                container.insertBefore(alertDiv, container.firstChild);
+                
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('connectBtn').textContent = '❌ Installez MetaMask';
+            }
+        });
+    </script>
+</body>
+</html>
